@@ -1,0 +1,57 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        cxx: [g++, clang++]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run the example (${{ matrix.cxx }})
+        run: CXX=${{ matrix.cxx }} tools/build_example.sh hello 2 "b b"
+      - name: Serial over TCP
+        run: |
+          cd build/hello
+          ./hello 3 "" --port 7779 &
+          sleep 1
+          python3 -c "import socket; s=socket.create_connection(('127.0.0.1',7779)); s.settimeout(3); print(s.recv(100))"
+          wait
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: mingw-w64-ucrt-x86_64-gcc
+      - name: Build and run the example (MinGW)
+        run: tools/build_example.sh hello 2 "b b"
+      - name: Serial over TCP, and listing MIDI ports
+        run: |
+          cd build/hello
+          ./hello.exe 3 "" --port 7779 &
+          sleep 1
+          python3 -c "import socket; s=socket.create_connection(('127.0.0.1',7779)); s.settimeout(3); print(s.recv(100))" || true
+          wait
+          ./hello.exe --list-midi
+
+  emscripten:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mymindstorm/setup-emsdk@v14
+      - name: Build the example for the browser and run it in Node
+        run: |
+          mkdir -p build/web
+          em++ -std=gnu++17 -O1 -DDESKTOP_SIM -Iinclude examples/hello/main.cpp src/*.cpp -o build/web/hello.js -sENVIRONMENT=node -sNODERAWFS=1
+          cd build/web
+          node hello.js 2 "b b"

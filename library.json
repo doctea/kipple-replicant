@@ -1,0 +1,22 @@
+{
+	"name": "kipple-replicant",
+	"version": "0.1.0",
+	"description": "Run Arduino and Teensy firmware as an ordinary program on Windows, Linux or macOS, or in a browser: stand-ins for the Arduino core, Serial (over TCP for a remote viewer), an SD card in a folder, an ILI9341 screen, Wire, SPI, encoders and USB MIDI, plus hooks for a host to turn knobs and press buttons.",
+	"keywords": ["simulator", "desktop", "native", "arduino", "teensy", "testing", "emscripten", "webassembly"],
+	"authors": [{ "name": "Tristan Rowley", "url": "https://github.com/doctea" }],
+	"repository":
+	{
+		"type": "git",
+		"url": "https://github.com/doctea/kipple-replicant.git"
+	},
+	"license": "MPL-2.0",
+	"homepage": "https://github.com/doctea/kipple-replicant",
+	"platforms": ["native"],
+	"build": {
+		"includeDir": "include",
+		"srcDir": "src"
+	},
+	"export": {
+		"exclude": ["examples/*/build", ".github"]
+	}
+}
