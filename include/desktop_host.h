@@ -17,7 +17,9 @@ int32_t &desktop_encoder_position();
 
 // Knobs the host can show (the browser page draws them). An example declares each one; the host
 // sets the knob's analog pin (0..1023) when it's turned. bank groups knobs on the page.
-#define DESKTOP_MAX_KNOBS 16
+#ifndef DESKTOP_MAX_KNOBS
+	#define DESKTOP_MAX_KNOBS 32
+#endif
 struct DesktopKnob {
 	const char *label;
 	const char *bank;
@@ -34,7 +36,9 @@ void desktop_turn_knob(int index, float value);    // 0..1
 void desktop_set_knob_turned_callback(void (*callback)(int index));
 
 // Buttons the host can show for an example's actions (transport, panic...).
-#define DESKTOP_MAX_ACTIONS 8
+#ifndef DESKTOP_MAX_ACTIONS
+	#define DESKTOP_MAX_ACTIONS 16
+#endif
 void desktop_add_action(const char *label, void (*run)());
 int desktop_action_count();
 const char *desktop_action_label(int index);
