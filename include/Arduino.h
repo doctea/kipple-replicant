@@ -202,6 +202,39 @@ class DesktopTeensy3Clock {
 };
 extern DesktopTeensy3Clock Teensy3Clock;
 
+// The Teensy core's date and time parts, as File::getModifyTime and breakTime give them.
+typedef struct {
+	uint8_t sec;	// 0-59
+	uint8_t min;	// 0-59
+	uint8_t hour;	// 0-23
+	uint8_t wday;	// 0-6, 0 is Sunday
+	uint8_t mday;	// 1-31
+	uint8_t mon;	// 0-11
+	uint8_t year;	// years since 1900
+} DateTimeFields;
+
+// The PC's local time: the Teensy's clock is set to local time too.
+inline struct tm desktop_local_time(time_t moment) {
+	struct tm parts = {};
+	#ifdef _WIN32
+		localtime_s(&parts, &moment);
+	#else
+		localtime_r(&moment, &parts);
+	#endif
+	return parts;
+}
+
+inline void breakTime(uint32_t moment, DateTimeFields &fields) {
+	const struct tm parts = desktop_local_time((time_t)moment);
+	fields.sec = parts.tm_sec;
+	fields.min = parts.tm_min;
+	fields.hour = parts.tm_hour;
+	fields.wday = parts.tm_wday;
+	fields.mday = parts.tm_mday;
+	fields.mon = parts.tm_mon;
+	fields.year = parts.tm_year;
+}
+
 #include "util/atomic.h"
 
 // entry points, as in the Arduino core

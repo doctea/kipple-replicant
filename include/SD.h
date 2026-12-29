@@ -72,6 +72,7 @@ class File : public Stream {
 	void close();
 	uint64_t size();
 	uint64_t position();
+	bool getModifyTime(DateTimeFields &fields);	// false if the file isn't there
 	bool seek(uint64_t position);
 	bool truncate(uint64_t length = 0);
 

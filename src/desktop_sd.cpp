@@ -7,6 +7,8 @@
 #include <filesystem>
 #include <system_error>
 
+#include <sys/stat.h>
+
 namespace fs = std::filesystem;
 
 SDClass SD;
@@ -149,6 +151,18 @@ void File::close() {
 		state->handle = nullptr;
 	}
 	state.reset();
+}
+
+bool File::getModifyTime(DateTimeFields &fields) {
+	if (!state)
+		return false;
+	if (state->handle)
+		fflush(state->handle);
+	struct stat info;
+	if (stat(state->host_path.c_str(), &info) != 0)
+		return false;
+	breakTime((uint32_t)info.st_mtime, fields);
+	return true;
 }
 
 uint64_t File::size() {

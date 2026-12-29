@@ -3,16 +3,12 @@
 
 #include <ctime>
 
+#include "Arduino.h"	// desktop_local_time
+
 typedef time_t (*getExternalTime)();
 
 inline void setSyncProvider(getExternalTime) {}
 inline time_t now() { return time(nullptr); }
-
-inline struct tm desktop_local_time(time_t moment) {
-	struct tm parts = {};
-	localtime_s(&parts, &moment);
-	return parts;
-}
 inline int year() { return desktop_local_time(now()).tm_year + 1900; }
 inline int month() { return desktop_local_time(now()).tm_mon + 1; }
 inline int day() { return desktop_local_time(now()).tm_mday; }
