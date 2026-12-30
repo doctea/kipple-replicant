@@ -85,6 +85,7 @@ inline void noInterrupts() {}
 inline void interrupts() {}
 #define __disable_irq() do {} while (0)
 #define __enable_irq() do {} while (0)
+#define __irq_enabled() 1
 
 // Teensy external RAM: plain heap on the desktop
 inline void *extmem_malloc(size_t size) { return malloc(size); }

@@ -13,7 +13,8 @@ It stands in for the hardware:
 | `ILI9341_t3n` | a framebuffer in memory, saved as a picture or shown by a page |
 | `Encoder` | turned by the host program |
 | `usbMIDI` | Windows MIDI ports; elsewhere, the host's `desktop_midi_send()` (the browser page plays it) |
-| `Wire`, `SPI`, `USBHost_t36`, `TimeLib` | enough to compile; nothing attached |
+| `Wire`, `SPI`, `TimeLib` | enough to compile; nothing attached |
+| `USBHost_t36` | USB MIDI devices the host plugs in (`desktop_usb_plug()`): the browser page plugs in Web MIDI ports |
 
 It's what runs [Kipple-examples](https://github.com/doctea/Kipple-examples) on the desktop and in
 the browser, and Penfield's desktop sim.
