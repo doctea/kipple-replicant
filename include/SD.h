@@ -108,6 +108,15 @@ class SdFile : public File {
 	}
 	bool isOpen() const { return (bool)*this; }
 	uint64_t fileSize() { return size(); }
+	// SdFat's close() says whether it worked (the Teensy SD library's doesn't)
+	bool close() {
+		const bool was_open = (bool)*this;
+		File::close();
+		return was_open;
+	}
+	// A line, with its line ending, into buffer (at most size - 1 characters): its length, or -1
+	// at the end of the file (SdFat's fgets, without the delimiter choice)
+	int fgets(char *buffer, int size);
 	// the last change, packed as FAT does it: FS_YEAR(date), FS_HOUR(time)... unpack them
 	bool getModifyDateTime(uint16_t *date, uint16_t *time);
 };

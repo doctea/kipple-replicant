@@ -244,6 +244,27 @@ bool SdFile::getModifyDateTime(uint16_t *date, uint16_t *time) {
 	return true;
 }
 
+int SdFile::fgets(char *buffer, int size) {
+	if (
+		buffer == nullptr
+		|| size < 2
+	)
+		return -1;
+	int length = 0;
+	while (length < size - 1) {
+		const int c = this->read();
+		if (c < 0)
+			break;
+		buffer[length++] = (char)c;
+		if (c == '\n')
+			break;
+	}
+	buffer[length] = '\0';
+	if (length == 0)
+		return -1;
+	return length;
+}
+
 FsFile DesktopSdFs::open(const char *path, int mode) {
 	return FsFile(SD.open(path, mode));
 }
