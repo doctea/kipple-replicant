@@ -228,6 +228,47 @@ bool SdFile::openNext(File *directory, int mode) {
 // ---------------------------------------------------------------------------
 // SD
 // ---------------------------------------------------------------------------
+bool SdFile::getModifyDateTime(uint16_t *date, uint16_t *time) {
+	DateTimeFields fields;
+	if (!getModifyTime(fields))
+		return false;
+	const int year = fields.year + 1900;
+	if (date) {
+		uint16_t years = 0;
+		if (year > 1980)
+			years = year - 1980;
+		*date = (years << 9) | ((fields.mon + 1) << 5) | fields.mday;
+	}
+	if (time)
+		*time = (fields.hour << 11) | (fields.min << 5) | (fields.sec / 2);
+	return true;
+}
+
+FsFile DesktopSdFs::open(const char *path, int mode) {
+	return FsFile(SD.open(path, mode));
+}
+
+bool DesktopSdFs::exists(const char *path) {
+	return SD.exists(path);
+}
+
+// SD.mkdir already makes the parents
+bool DesktopSdFs::mkdir(const char *path, bool) {
+	return SD.mkdir(path);
+}
+
+bool DesktopSdFs::remove(const char *path) {
+	return SD.remove(path);
+}
+
+bool DesktopSdFs::rmdir(const char *path) {
+	return SD.rmdir(path);
+}
+
+bool DesktopSdFs::rename(const char *from, const char *to) {
+	return SD.rename(from, to);
+}
+
 File SDClass::open(const char *path, int mode) {
 	File file;
 	file.open_path(path, mode);

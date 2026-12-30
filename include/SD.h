@@ -5,6 +5,7 @@
 #include <Arduino.h>
 
 #include <cstdio>
+#include <cstring>
 #include <string>
 #include <memory>
 #include <vector>
@@ -87,22 +88,51 @@ class File : public Stream {
 	std::shared_ptr<DesktopFileState> state;
 };
 
-// SdFat's SdFile: the same thing, opened by method instead of by SD.open()
+// SdFat's own files (SdFile, FsFile): the same thing, opened by method or by SD.sdfs.open()
+// instead of by SD.open(), with SdFat's names for a few things.
 class SdFile : public File {
 	public:
+	SdFile() {}
+	SdFile(const File &file) : File(file) {}
 	bool open(const char *path, int mode = FILE_READ) { close(); return open_path(path, mode); }
 	bool openNext(File *directory, int mode = FILE_READ);
-	bool getName(char *buffer, size_t size) const {
+	// the name's length, or 0 if it doesn't fit (SdFat v2)
+	size_t getName(char *buffer, size_t size) const {
 		if (!buffer || size == 0)
-			return false;
-		snprintf(buffer, size, "%s", name());
-		return true;
+			return 0;
+		const size_t length = strlen(name());
+		if (length + 1 > size)
+			return 0;
+		memcpy(buffer, name(), length + 1);
+		return length;
 	}
 	bool isOpen() const { return (bool)*this; }
+	uint64_t fileSize() { return size(); }
+	// the last change, packed as FAT does it: FS_YEAR(date), FS_HOUR(time)... unpack them
+	bool getModifyDateTime(uint16_t *date, uint16_t *time);
 };
-typedef File FsFile;
-typedef File ExFile;
+typedef SdFile FsFile;
+typedef SdFile ExFile;
 typedef SdFile FatFile;
+
+// SdFat's FAT date and time packing (FsDateTime.h)
+#define FS_YEAR(date) (1980 + ((date) >> 9))
+#define FS_MONTH(date) (((date) >> 5) & 0x0F)
+#define FS_DAY(date) ((date) & 0x1F)
+#define FS_HOUR(time) ((time) >> 11)
+#define FS_MINUTE(time) (((time) >> 5) & 0x3F)
+#define FS_SECOND(time) (2 * ((time) & 0x1F))
+
+// SD.sdfs: the SdFat card under the Teensy's SD, whose files don't need allocating
+class DesktopSdFs {
+	public:
+	FsFile open(const char *path, int mode = FILE_READ);
+	bool exists(const char *path);
+	bool mkdir(const char *path, bool make_parents = true);
+	bool remove(const char *path);
+	bool rmdir(const char *path);
+	bool rename(const char *from, const char *to);
+};
 
 class SDClass {
 	public:
@@ -119,6 +149,7 @@ class SDClass {
 	uint64_t totalSize() { return 1ULL << 32; }
 	uint64_t usedSize() { return 0; }
 	void setMediaDetectPin(uint8_t) {}
+	DesktopSdFs sdfs;
 };
 extern SDClass SD;
 
