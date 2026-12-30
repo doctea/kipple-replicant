@@ -277,6 +277,10 @@ static void send_to_client(const uint8_t *, size_t) {}
 
 #endif
 
+void desktop_serial_feed(const char *text, size_t length) {
+	input_buffer.insert(input_buffer.end(), text, text + length);
+}
+
 // ---------------------------------------------------------------------------
 // DesktopSerial
 // ---------------------------------------------------------------------------

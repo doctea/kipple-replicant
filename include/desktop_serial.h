@@ -53,3 +53,5 @@ extern HardwareSerial Serial1, Serial2, Serial3, Serial4, Serial5, Serial6, Seri
 // desktop/src/desktop_serial.cpp: called once per main-loop pass to accept/read the socket
 bool desktop_serial_begin(uint16_t port);	// false if the port can't be opened
 void desktop_serial_poll();
+// Text for Serial to read, as if typed into the serial monitor (the browser page's console)
+void desktop_serial_feed(const char *text, size_t length);

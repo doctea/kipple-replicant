@@ -791,6 +791,81 @@ function all_notes_off() {
 
 build_parts();
 
+// ─── the serial console ──────────────────────────────────────────────────────
+// What the program prints to Serial, and (if it has kipple_serial_input) a line to type into
+// it, as with the Teensy's serial monitor.
+
+const CONSOLE_LINES = 400;
+const console_lines = [];
+let console_queued = false;
+
+function console_line(text, is_error = false) {
+	if (is_error)
+		console.warn(text);
+	console_lines.push(text);
+	if (console_lines.length > CONSOLE_LINES)
+		console_lines.splice(0, console_lines.length - CONSOLE_LINES);
+	if (console_queued)
+		return;
+	console_queued = true;
+	requestAnimationFrame(show_console);    // a lot can be printed at once: draw it once a frame
+}
+
+function show_console() {
+	console_queued = false;
+	const box = $('console');
+	if (!box || $('console-box').hidden)
+		return;
+	const at_bottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 4;
+	box.textContent = console_lines.join('\n');
+	if (at_bottom)
+		box.scrollTop = box.scrollHeight;    // follow along, unless scrolled up to read
+}
+
+const console_history = [];
+let history_position = 0;
+
+function send_console_line() {
+	const line = $('console-input').value;
+	$('console-input').value = '';
+	if (line !== '') {
+		console_history.push(line);
+		history_position = console_history.length;
+	}
+	console_line('> ' + line);
+	const length = kipple.lengthBytesUTF8(line) + 1;
+	const pointer = kipple._malloc(length);
+	kipple.stringToUTF8(line, pointer, length);
+	kipple._kipple_serial_input(pointer);
+	kipple._free(pointer);
+}
+
+function build_console() {
+	$('console-box').hidden = false;
+	$('console-box').addEventListener('toggle', show_console);
+	if (!kipple._kipple_serial_input || !kipple._malloc)
+		return;
+	$('console-form').hidden = false;
+	$('console-form').addEventListener('submit', (event) => {
+		event.preventDefault();
+		send_console_line();
+	});
+	// keys typed here are for the console, not the screen's controls
+	$('console-input').addEventListener('keydown', (event) => {
+		event.stopPropagation();
+		if (event.key === 'ArrowUp' && history_position > 0) {
+			history_position--;
+			$('console-input').value = console_history[history_position];
+			event.preventDefault();
+		}
+		else if (event.key === 'ArrowDown' && history_position < console_history.length) {
+			history_position++;
+			$('console-input').value = console_history[history_position] || '';
+			event.preventDefault();
+		}
+	});
+}
+
 // ─── controls ────────────────────────────────────────────────────────────────
 
 function turn(clicks) {
@@ -1385,12 +1460,13 @@ script.src = name + '.js';
 script.onload = async () => {
 	kipple = await createKipple({
 		onMidi: on_midi,
-		print: (text) => console.log(text),
-		printErr: (text) => console.warn(text),
+		print: (text) => console_line(text),
+		printErr: (text) => console_line(text, true),
 	});
 	build_knobs();
 	build_transport();
 	build_patch();
+	build_console();
 	if (example.pot) {
 		const start = example.pot_start || 0;
 		$('pot').value = start;
