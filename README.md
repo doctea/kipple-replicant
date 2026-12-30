@@ -12,7 +12,7 @@ It stands in for the hardware:
 | `SD` / `SdFat` | a folder on disk |
 | `ILI9341_t3n` | a framebuffer in memory, saved as a picture or shown by a page |
 | `Encoder` | turned by the host program |
-| `usbMIDI` | Windows MIDI ports; nothing yet on other systems |
+| `usbMIDI` | Windows MIDI ports; elsewhere, the host's `desktop_midi_send()` (the browser page plays it) |
 | `Wire`, `SPI`, `USBHost_t36`, `TimeLib` | enough to compile; nothing attached |
 
 It's what runs [Kipple-examples](https://github.com/doctea/Kipple-examples) on the desktop and in
@@ -75,6 +75,20 @@ yourself: `desktop_sd_set_root()`, `desktop_serial_begin()`, `desktop_serial_pol
 - **knobs:** the firmware declares them (`desktop_add_knob()`); the host shows and turns them;
 - **actions:** buttons the host can show, like Pause or Panic (`desktop_add_action()`);
 - **a patch file** the host can save, load, download or upload (`desktop_set_patch()`).
+
+## The web page
+
+`web/` is a page for firmware built with Emscripten: the screen, the encoder and buttons, knobs,
+a built-in synth for what the firmware sends, Web MIDI out, and saving patches.
+
+To use it, put next to each other:
+
+- `index.html` and `kipple.js` from here;
+- your `page-config.js`, which says what to show (see the top of `kipple.js`);
+- your program as `<name>.js` and `<name>.wasm`, built with `-sMODULARIZE=1
+  -sEXPORT_NAME=createKipple`, with a main that has the `kipple_*` functions the page calls.
+
+Penfield's `web/` folder is an example of all three.
 
 ## Teensy integer types
 
